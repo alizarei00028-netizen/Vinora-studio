@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123C32"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>VINORA Studio — Pollinations Image Engine</title>
+<style>
+:root{--g:#123C32;--c:#F5F0E5;--a:#BD9B58;--ink:#17231f;--muted:#6b716d}*{box-sizing:border-box}body{margin:0;background:#f4f1e9;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:720px;margin:auto;padding:18px}header{background:var(--g);color:var(--c);padding:24px;border-radius:20px}.logo{letter-spacing:4px;color:#d9c18c;font-size:13px}h1{font-size:23px;margin:9px 0}p{line-height:1.9}.panel{background:white;border:1px solid #e5dfd1;border-radius:18px;padding:16px;margin-top:14px}label{display:block;font-size:14px;margin:12px 0 6px}textarea,input{width:100%;padding:13px;border:1px solid #d8d1c2;border-radius:11px;font:inherit;background:#fff}textarea{min-height:145px;resize:vertical}button,.btn{border:0;border-radius:12px;padding:14px 15px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}.primary{background:var(--g);color:white;width:100%;margin-top:12px}.secondary{background:var(--c);color:var(--g);border:1px solid #ded4bf;width:100%;margin-top:9px}.status{padding:12px;border-radius:12px;background:#f6f2e8;font-size:13px;line-height:1.9;white-space:pre-wrap;margin-top:12px}.preview{min-height:240px;border:1px dashed #c9b98e;border-radius:14px;display:grid;place-items:center;text-align:center;padding:12px;background:var(--c)}.preview img{max-width:100%;height:auto;border-radius:12px}.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;background:#e8f0e9;color:#164d3b;border-radius:99px;padding:5px 10px;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f7f5ef;padding:11px;border-radius:12px;font-size:12px;line-height:1.8}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row button{flex:1}button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body><main>
+<header><div class="logo">VINORA STUDIO</div><h1>Image Engine · Pollinations</h1><p>تولید تصویر آنلاین بدون ثبت‌نام، شماره موبایل یا API Key شخصی. موتور فعلی: Sana از سرویس Pollinations.</p></header>
+<section class="panel">
+<div class="row"><span class="pill" id="netState">شبکه: در حال بررسی</span><span class="pill">مدل: Sana</span><span class="pill">بدون ورود</span></div>
+<h2>تولید تصویر</h2>
+<label for="prompt">توضیح تصویر</label>
+<textarea id="prompt">Premium minimal skincare editorial photography for VINORA: an elegant glass serum bottle on natural travertine stone, soft window light, deep emerald green and warm ivory palette, refined luxury composition, realistic product photography, no text, no logo, vertical composition.</textarea>
+<div class="grid"><div><label for="width">عرض تصویر</label><input id="width" value="768" readonly></div><div><label for="height">ارتفاع تصویر</label><input id="height" value="768" readonly></div></div>
+<button class="primary" id="generate">تولید تصویر</button>
+<button class="secondary" id="copyPrompt">کپی توضیح تصویر</button>
+<div class="status" id="status">برای ساخت تصویر روی دکمه تولید بزن. نیازی به ساخت حساب نیست.</div>
+</section>
+<section class="panel"><h3>پیش‌نمایش خروجی</h3><div class="preview" id="preview">تصویر تولیدشده اینجا نمایش داده می‌شود.</div><div class="row" style="margin-top:10px"><button class="secondary" id="download" disabled>ذخیره تصویر</button><button class="secondary" id="openImage" disabled>باز کردن تصویر</button></div><p class="small" id="providerLabel">ارائه‌دهنده: Pollinations · Sana</p></section>
+<section class="panel"><h3>محدودیت‌های این موتور</h3><div class="stat">• بدون حساب، شماره موبایل و API Key؛ اما دسترسی سرویس ممکن است در بعضی شبکه‌ها یا کشورها محدود باشد.</div><div class="stat" style="margin-top:8px">• محدودیت رایگان فعلی: تقریباً یک تصویر جدید در هر ۴۵ ثانیه برای هر IP.</div><div class="stat" style="margin-top:8px">• خروجی این مسیر تا محدوده ۷۶۸ پیکسل است و ممکن است واترمارک Pollinations داشته باشد؛ برای چاپ بزرگ یا طراحی نهایی حرفه‌ای کافی نیست.</div><div class="stat" style="margin-top:8px">• کیفیت و دسترس‌پذیری به سرویس بیرونی وابسته است و تضمین دائمی ندارد.</div></section>
+</main>
+<script>
+let currentImageUrl=null;let nextAllowedAt=0;let countdownTimer=null;
+const statusEl=document.getElementById('status');const status=s=>statusEl.textContent=s;
+function network(){document.getElementById('netState').textContent=navigator.onLine?'شبکه: متصل':'شبکه: قطع'}window.addEventListener('online',network);window.addEventListener('offline',network);network();
+function setCountdown(){const btn=document.getElementById('generate');const tick=()=>{const left=Math.max(0,Math.ceil((nextAllowedAt-Date.now())/1000));if(left>0){btn.disabled=true;btn.textContent='لطفاً '+left+' ثانیه صبر کن'}else{btn.disabled=false;btn.textContent='تولید تصویر';if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null}}};tick();if(countdownTimer)clearInterval(countdownTimer);countdownTimer=setInterval(tick,1000)}
+document.getElementById('copyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('prompt').value);status('توضیح تصویر کپی شد.')}catch(e){status('کپی خودکار ممکن نیست؛ متن را دستی انتخاب کن.')}};
+document.getElementById('generate').onclick=()=>{
+ if(!navigator.onLine){status('اینترنت قطع است. برای این موتور اتصال اینترنت لازم است.');return}
+ const prompt=document.getElementById('prompt').value.trim();if(!prompt){status('ابتدا توضیح تصویر را وارد کن.');return}
+ const btn=document.getElementById('generate');btn.disabled=true;btn.textContent='در حال ساخت تصویر…';status('درخواست به Pollinations ارسال شد. ممکن است ساخت تصویر چند لحظه طول بکشد.');
+ const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=768&height=768&seed=42';
+ const img=new Image();img.alt='VINORA generated image';img.onload=()=>{currentImageUrl=url;document.getElementById('preview').replaceChildren(img);document.getElementById('download').disabled=false;document.getElementById('openImage').disabled=false;document.getElementById('providerLabel').textContent='موتور: Pollinations · Sana · 768×768';nextAllowedAt=Date.now()+45000;status('تصویر دریافت شد. اگر واترمارک سرویس روی آن باشد، از طرف Pollinations اضافه شده است. برای درخواست تصویر جدید باید حدود ۴۵ ثانیه صبر کنی.');setCountdown()};
+ img.onerror=()=>{btn.disabled=false;btn.textContent='تولید تصویر';status('تصویر از سرویس دریافت نشد. ممکن است سرویس موقتاً در دسترس نباشد، اتصال شبکه محدود باشد یا سهمیه رایگان این IP تمام شده باشد. کمی بعد دوباره امتحان کن.');};img.referrerPolicy='no-referrer';img.src=url;
+};
+document.getElementById('openImage').onclick=()=>{if(currentImageUrl)window.open(currentImageUrl,'_blank')};
+document.getElementById('download').onclick=async()=>{if(!currentImageUrl)return;try{const r=await fetch(currentImageUrl);if(!r.ok)throw new Error('download failed');const blob=await r.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download='VINORA-Sana-image.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1500)}catch(e){status('دانلود مستقیم ممکن نشد؛ روی «باز کردن تصویر» بزن و در Safari روی تصویر نگه‌دار تا آن را ذخیره کنی.')}};
+</script></body></html>
