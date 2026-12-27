@@ -75,7 +75,7 @@ async function updateAuth(){
 }
 document.getElementById('login').onclick=async()=>{
  if(!window.puter){status('کتابخانه Puter بارگذاری نشده؛ اینترنت و دسترسی به js.puter.com را بررسی کن.');return}
- try{await puter.auth.signIn();await updateAuth();status('حساب متصل شد. حالا می‌توانی تصویر بسازی.')}
+ try{await puter.auth.signIn({attempt_temp_user_creation:true});await updateAuth();status('حساب متصل شد. حالا می‌توانی تصویر بسازی.')}
  catch(e){status('ورود کامل نشد: '+(e.message||e))}
 };
 document.getElementById('copyPrompt').onclick=async()=>{
